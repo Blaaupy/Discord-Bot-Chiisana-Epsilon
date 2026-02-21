@@ -1,0 +1,43 @@
+services:
+
+  bot:
+    build: .
+    container_name: chiisana-bot
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      TOKEN: ${TOKEN}
+      CLIENT_ID: ${CLIENT_ID}
+      MONGODB_URI: ${MONGODB_URI}
+      USER_STATUS_ALLOWED_ROLES: ${USER_STATUS_ALLOWED_ROLES}
+      UPDATES_CHANNEL: ${UPDATES_CHANNEL}
+    networks:
+      - bot-network
+    volumes:
+      - ./backups:/app/backups
+
+  mongodb:
+    image: mongo:7
+    container_name: chiisana-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGODB_PASSWORD}
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - bot-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  bot-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
