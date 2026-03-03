@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from 'mongoose'
 
 const auditLogSchema = new mongoose.Schema({
   action: {
@@ -40,27 +40,27 @@ const auditLogSchema = new mongoose.Schema({
     type: Date,
     default: Date.now
   }
-});
+})
 
 // Index pour les requêtes fréquentes
-auditLogSchema.index({ userId: 1, timestamp: -1 });
-auditLogSchema.index({ guildId: 1, timestamp: -1 });
-auditLogSchema.index({ action: 1, timestamp: -1 });
-auditLogSchema.index({ channelId: 1, timestamp: -1 });
+auditLogSchema.index({ userId: 1, timestamp: -1 })
+auditLogSchema.index({ guildId: 1, timestamp: -1 })
+auditLogSchema.index({ action: 1, timestamp: -1 })
+auditLogSchema.index({ channelId: 1, timestamp: -1 })
 
 // TTL index - Supprime les logs après 90 jours
-auditLogSchema.index({ timestamp: 1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 });
+auditLogSchema.index({ timestamp: 1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 })
 
 // Méthode statique pour logger facilement
 auditLogSchema.statics.log = async function(data) {
   try {
-    return await this.create(data);
+    return await this.create(data)
   } catch (error) {
-    console.error('[AuditLog] Erreur lors de l\'enregistrement:', error);
+    console.error('[AuditLog] Erreur lors de l\'enregistrement:', error)
     return null;
   }
-};
+}
 
-const AuditLog = mongoose.model('AuditLog', auditLogSchema);
+const AuditLog = mongoose.model('AuditLog', auditLogSchema)
 
-export default AuditLog;
+export default AuditLog
